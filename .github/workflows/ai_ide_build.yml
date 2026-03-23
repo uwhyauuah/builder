@@ -15,7 +15,7 @@ jobs:
       - name: Checkout private source
         uses: actions/checkout@v4
         with:
-          repository: YOUR_PRIVATE_OWNER/YOUR_PRIVATE_REPO
+          repository: aungmyominoffical/DartStudio_Private
           ref: main
           token: ${{ secrets.PRIVATE_READ_TOKEN }}
           path: app_source
