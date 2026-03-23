@@ -1,0 +1,52 @@
+name: AI IDE Build APK
+
+on:
+  repository_dispatch:
+    types: [ai_ide_trigger]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout private source
+        uses: actions/checkout@v4
+        with:
+          repository: YOUR_PRIVATE_OWNER/YOUR_PRIVATE_REPO
+          ref: main
+          token: ${{ secrets.PRIVATE_READ_TOKEN }}
+          path: app_source
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          cd app_source
+          flutter pub get
+
+      - name: Build release APK
+        run: |
+          cd app_source
+          flutter build apk --release
+
+      - name: Publish release to public repo
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.client_payload.request_id }}
+          name: Build ${{ github.event.client_payload.request_id }}
+          files: app_source/build/app/outputs/flutter-apk/app-release.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
